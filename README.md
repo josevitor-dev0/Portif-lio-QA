@@ -4,7 +4,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)
 ![BDD Gherkin](https://img.shields.io/badge/BDD-Gherkin%20pt--BR-green)
 ![API Testing](https://img.shields.io/badge/API%20Testing-Playwright%20request-blue)
-![GitHub Actions](https://img.shields.io/badge/CI-GitHub%20Actions-2088ff?logo=githubactions&logoColor=white)
+[![Playwright CI](https://github.com/josevitor-dev0/Portif-lio-QA/actions/workflows/playwright.yml/badge.svg)](https://github.com/josevitor-dev0/Portif-lio-QA/actions/workflows/playwright.yml)
 
 > **Transparência:** o **GearRent** é uma aplicação de **minha autoria**. Este repositório documenta **como eu testo** a aplicação: planejamento, casos de teste, relatório de bugs e automação. Não é uma auditoria de produto de terceiros.
 
