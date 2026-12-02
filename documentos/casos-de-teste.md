@@ -140,8 +140,8 @@ Funcionalidade: Login
 
 | ID | Módulo | Título | Tipo | Prioridade | Status |
 |---|---|---|---|---|---|
-| TC-013 | Recuperação de senha | Exibir formulário de recuperação [CONFIRMAR NO DEPLOY] | Positivo | Média | [ ] |
-| TC-014 | Recuperação de senha | Enviar recuperação com e-mail vazio [CONFIRMAR NO DEPLOY] | Negativo | Média | [ ] |
+| TC-013 | Recuperação de senha | Exibir formulário de recuperação | Positivo | Média | [x] |
+| TC-014 | Recuperação de senha | Enviar recuperação com e-mail vazio | Negativo | Média | [x] |
 
 ### Visão Técnica
 
@@ -152,14 +152,12 @@ Funcionalidade: Recuperação de senha
   Contexto:
     Dado que acesso a página "esqueci-senha.html"
 
-  # [CONFIRMAR NO DEPLOY]: campos, textos e mensagens ainda não mapeados
   Cenário: TC-013 - Exibir formulário de recuperação
-    Então vejo o campo de e-mail e o botão de envio [PREENCHER: rótulos reais]
+    Então vejo o título "Esqueci minha senha", o campo "E-mail" e o botão "Enviar Instruções"
 
-  # [CONFIRMAR NO DEPLOY]
   Cenário: TC-014 - Enviar recuperação com e-mail vazio
-    Quando envio o formulário sem e-mail
-    Então vejo uma mensagem de erro [PREENCHER: texto exato]
+    Quando clico em "Enviar Instruções" sem informar o e-mail
+    Então vejo a mensagem "Por favor, informe o seu e-mail."
 ```
 
 ---
@@ -172,10 +170,10 @@ Funcionalidade: Recuperação de senha
 |---|---|---|---|---|---|
 | TC-015 | Equipamentos | Cadastrar equipamento válido | Positivo | Alta | [x] |
 | TC-016 | Equipamentos | Rejeitar diária igual a zero | Limite | Alta | [x] |
-| TC-017 | Equipamentos | Rejeitar diária negativa [CONFIRMAR NO DEPLOY] | Negativo | Média | [ ] |
+| TC-017 | Equipamentos | Rejeitar diária negativa | Negativo | Média | [x] |
 | TC-018 | Equipamentos | Rejeitar nome vazio | Negativo | Alta | [x] |
-| TC-019 | Equipamentos | Rejeitar categoria não selecionada [CONFIRMAR NO DEPLOY] | Negativo | Média | [ ] |
-| TC-020 | Equipamentos | Nome com mais de 150 caracteres [CONFIRMAR NO DEPLOY] | Limite | Baixa | [ ] |
+| TC-019 | Equipamentos | Rejeitar categoria não selecionada | Negativo | Média | [x] |
+| TC-020 | Equipamentos | Nome limitado a 150 caracteres | Limite | Baixa | [x] |
 
 ### Visão Técnica
 
@@ -200,11 +198,11 @@ Funcionalidade: Equipamentos
     Então o formulário não é enviado
     E o campo de diária é marcado como inválido pelo navegador
 
-  # [CONFIRMAR NO DEPLOY]
   Cenário: TC-017 - Rejeitar diária negativa
     Quando informo valor da diária -10
     E clico em "Salvar equipamento"
     Então o formulário não é enviado
+    E o campo de diária é marcado como inválido pelo navegador
 
   Cenário: TC-018 - Rejeitar nome vazio
     Quando deixo o nome em branco
@@ -212,17 +210,15 @@ Funcionalidade: Equipamentos
     Então o formulário não é enviado
     E o campo de nome é marcado como inválido pelo navegador
 
-  # [CONFIRMAR NO DEPLOY]
   Cenário: TC-019 - Rejeitar categoria não selecionada
     Quando não seleciono a categoria
     E clico em "Salvar equipamento"
     Então o formulário não é enviado
+    E o seletor de categoria é marcado como inválido pelo navegador
 
-  # [CONFIRMAR NO DEPLOY]: limite máximo de 150 caracteres vem do código
-  Cenário: TC-020 - Nome com mais de 150 caracteres
-    Quando informo um nome com 151 caracteres
-    E clico em "Salvar equipamento"
-    Então o equipamento não é criado [PREENCHER: comportamento observado]
+  Cenário: TC-020 - Nome limitado a 150 caracteres
+    Quando digito um nome com 151 caracteres
+    Então o campo trunca o valor em 150 caracteres (maxlength="150")
 ```
 
 ---
@@ -235,9 +231,9 @@ Funcionalidade: Equipamentos
 |---|---|---|---|---|---|
 | TC-021 | Clientes | Cadastrar cliente com CPF válido | Positivo | Alta | [x] |
 | TC-022 | Clientes | Rejeitar documento inválido | Negativo | Alta | [x] |
-| TC-023 | Clientes | Cadastrar cliente com CNPJ válido [CONFIRMAR NO DEPLOY] | Positivo | Média | [ ] |
-| TC-024 | Clientes | Rejeitar e-mail com formato inválido [CONFIRMAR NO DEPLOY] | Negativo | Média | [ ] |
-| TC-025 | Clientes | Reativar cliente excluído ao recadastrar o mesmo documento [CONFIRMAR NO DEPLOY] | Positivo | Média | [ ] |
+| TC-023 | Clientes | Cadastrar cliente com CNPJ válido | Positivo | Média | [x] |
+| TC-024 | Clientes | Rejeitar e-mail com formato inválido | Negativo | Média | [x] |
+| TC-025 | Clientes | Reativar cliente excluído ao recadastrar o mesmo documento (API) | Positivo | Média | [x] |
 
 ### Visão Técnica
 
@@ -251,7 +247,7 @@ Funcionalidade: Clientes
 
   Cenário: TC-021 - Cadastrar cliente com CPF válido
     Quando clico em "Novo Cliente"
-    E informo nome e um CPF válido
+    E informo nome, endereço e um CPF válido
     E clico em "Salvar cliente"
     Então o cliente aparece na lista
 
@@ -260,23 +256,20 @@ Funcionalidade: Clientes
     E clico em "Salvar cliente"
     Então vejo a mensagem "CPF inválido. Confira os dígitos."
 
-  # [CONFIRMAR NO DEPLOY]
   Cenário: TC-023 - Cadastrar cliente com CNPJ válido
-    Quando informo nome e um CNPJ válido
+    Quando seleciono "Pessoa Jurídica" e informo nome, endereço e um CNPJ válido
     E clico em "Salvar cliente"
     Então o cliente aparece na lista
 
-  # [CONFIRMAR NO DEPLOY]
   Cenário: TC-024 - Rejeitar e-mail com formato inválido
     Quando informo um e-mail sem formato válido
     E clico em "Salvar cliente"
-    Então o cliente não é criado [PREENCHER: mensagem exata]
+    Então vejo a mensagem "Informe um endereço de e-mail válido."
 
-  # [CONFIRMAR NO DEPLOY]: exclusão lógica vem do código
-  Cenário: TC-025 - Reativar cliente excluído ao recadastrar o mesmo documento
-    Dado que existe um cliente excluído com o documento X
-    Quando cadastro um cliente com o documento X
-    Então o cliente original volta a ficar ativo
+  Cenário: TC-025 - Reativar cliente excluído ao recadastrar o mesmo documento (API)
+    Dado que um cliente cadastrado com o documento X foi excluído via API
+    Quando recadastro um cliente com o mesmo documento X
+    Então a API retorna 201 mantendo o ID original e informando que o cadastro já existia e foi reativado
 ```
 
 ---
@@ -290,11 +283,11 @@ Funcionalidade: Clientes
 | TC-026 | Locações | Criar locação válida | Positivo | Alta | [x] |
 | TC-027 | Locações | Rejeitar data prevista igual ou anterior à retirada | Negativo | Alta | [x] |
 | TC-028 | Locações | Rejeitar locação sem equipamento | Negativo | Alta | [x] |
-| TC-029 | Locações | Rejeitar locação sem cliente [CONFIRMAR NO DEPLOY] | Negativo | Média | [ ] |
-| TC-030 | Locações | Rejeitar locação para cliente inativo [CONFIRMAR NO DEPLOY] | Negativo | Média | [ ] |
-| TC-031 | Locações | Rejeitar desconto maior que o valor das diárias [CONFIRMAR NO DEPLOY] | Limite | Média | [ ] |
-| TC-032 | Locações | Rejeitar devolução com data futura [CONFIRMAR NO DEPLOY] | Negativo | Média | [ ] |
-| TC-033 | Locações | Rejeitar cancelamento fora da regra [CONFIRMAR NO DEPLOY] | Negativo | Média | [ ] |
+| TC-029 | Locações | Rejeitar locação sem cliente | Negativo | Média | [x] |
+| TC-030 | Locações | Rejeitar locação para cliente inativo (API) | Negativo | Média | [x] |
+| TC-031 | Locações | Rejeitar desconto maior que o valor das diárias (coberto por TC-060 na API; campo ausente na criação pela UI) | Limite | Média | [x] |
+| TC-032 | Locações | Rejeitar devolução com data futura ou anterior à retirada (API) | Negativo | Média | [x] |
+| TC-033 | Locações | Rejeitar cancelamento fora da regra (API) | Negativo | Média | [x] |
 | TC-034 | Locações | Filtrar locações por status | Positivo | Média | [x] |
 
 ### Visão Técnica
@@ -324,41 +317,41 @@ Funcionalidade: Locações
     E envio a locação
     Então vejo a mensagem "Selecione pelo menos um equipamento para criar a locação."
 
-  # [CONFIRMAR NO DEPLOY]
   Cenário: TC-029 - Rejeitar locação sem cliente
     Quando não seleciono cliente
     E envio a locação
-    Então a locação não é criada [PREENCHER: mensagem exata]
+    Então o formulário não é enviado e o diálogo permanece aberto
 
-  # [CONFIRMAR NO DEPLOY]
-  Cenário: TC-030 - Rejeitar locação para cliente inativo
-    Dado que o cliente está inativo
-    Quando tento criar uma locação para ele
-    Então a locação não é criada [PREENCHER: mensagem exata]
+  Cenário: TC-030 - Rejeitar locação para cliente inativo (API)
+    Dado que o cliente foi inativado
+    Quando envio POST /api/locacoes para esse cliente
+    Então a API retorna 422 com "Este cliente está inativo. Reative o cadastro antes de criar uma locação."
 
-  # [CONFIRMAR NO DEPLOY]
+  # Observado no deploy: o modal de nova locação não possui campo de desconto (apenas a edição); a regra é validada na API em TC-060
   Cenário: TC-031 - Rejeitar desconto maior que o valor das diárias
-    Quando informo desconto maior que o total das diárias
-    E envio a locação
-    Então a locação não é criada [PREENCHER: mensagem exata]
+    Quando envio POST /api/locacoes com valorDesconto maior que o total das diárias
+    Então a API retorna 422 com "O desconto não pode ser maior que o valor das diárias."
 
-  # [CONFIRMAR NO DEPLOY]
-  Cenário: TC-032 - Rejeitar devolução com data futura
+  Cenário: TC-032 - Rejeitar devolução com data futura ou anterior à retirada (API)
     Dado que existe uma locação em andamento
-    Quando registro devolução com data futura
-    Então a devolução é recusada [PREENCHER: mensagem exata]
+    Quando envio PATCH /api/locacoes/{id}/devolucao com data futura
+    Então a API retorna 400 com "A data de devolução não pode ser no futuro."
+    Quando envio PATCH /api/locacoes/{id}/devolucao com data anterior à retirada
+    Então a API retorna 422 com "A data de devolução não pode ser anterior à data de retirada."
 
-  # [CONFIRMAR NO DEPLOY]
-  Cenário: TC-033 - Rejeitar cancelamento fora da regra
-    Dado que a data de retirada já passou
-    Quando tento cancelar a locação
-    Então o cancelamento é recusado [PREENCHER: mensagem exata]
+  Cenário: TC-033 - Rejeitar cancelamento fora da regra (API)
+    Dado que a data de retirada de uma locação já chegou
+    Quando envio PATCH /api/locacoes/{id}/cancelamento
+    Então a API retorna 422 com "Não é possível cancelar a locação depois que a data de retirada chegou."
+    Dado que a locação foi concluída
+    Quando envio PATCH /api/locacoes/{id}/cancelamento
+    Então a API retorna 422 com "Só é possível cancelar uma locação que ainda está em andamento."
 
   Cenário: TC-034 - Filtrar locações por status
     Dado que existe ao menos uma locação "Em andamento"
-    Quando seleciono o filtro de status "Em andamento"
+    Quando seleciono o filtro de status "Em andamento" e aplico
     Então a tabela mostra apenas locações em andamento
-    Quando seleciono o filtro de status "Cancelada"
+    Quando seleciono o filtro de status "Cancelada" e aplico
     Então a locação em andamento não é exibida
 ```
 
@@ -370,8 +363,8 @@ Funcionalidade: Locações
 
 | ID | Módulo | Título | Tipo | Prioridade | Status |
 |---|---|---|---|---|---|
-| TC-035 | Visão Geral | Exibir indicadores e lista de locações | Positivo | Média | [ ] |
-| TC-036 | Visão Geral | Filtrar por status de locação [CONFIRMAR NO DEPLOY] | Positivo | Baixa | [ ] |
+| TC-035 | Visão Geral | Exibir indicadores e lista de locações | Positivo | Média | [x] |
+| TC-036 | Visão Geral | Filtrar por status de locação | Positivo | Baixa | [x] |
 
 ### Visão Técnica
 
@@ -384,12 +377,11 @@ Funcionalidade: Visão Geral
     E estou na página "visao-geral.html"
 
   Cenário: TC-035 - Exibir indicadores e lista de locações
-    Então vejo o indicador "Total de Locações" com valor 1
+    Então vejo os indicadores "Total de Locações" e "Locações Em Andamento"
     E a locação aparece na lista
 
-  # [CONFIRMAR NO DEPLOY]: filtros e rótulos
   Cenário: TC-036 - Filtrar por status de locação
-    Quando seleciono um status no filtro de locação e aplico os filtros
+    Quando abro os filtros, seleciono um status e clico em "Aplicar"
     Então a lista mostra apenas locações desse status
 ```
 
@@ -401,8 +393,8 @@ Funcionalidade: Visão Geral
 
 | ID | Módulo | Título | Tipo | Prioridade | Status |
 |---|---|---|---|---|---|
-| TC-037 | Configurações | Alternar entre as abas de configuração [CONFIRMAR NO DEPLOY] | Positivo | Baixa | [ ] |
-| TC-038 | Configurações | Atualizar dados da base [CONFIRMAR NO DEPLOY] | Positivo | Baixa | [ ] |
+| TC-037 | Configurações | Alternar entre as abas de configuração | Positivo | Baixa | [x] |
+| TC-038 | Configurações | Atualizar nome de exibição da base | Positivo | Baixa | [x] |
 
 ### Visão Técnica
 
@@ -414,15 +406,14 @@ Funcionalidade: Configurações
     Dado que estou autenticado em uma base de teste
     E estou na página "configuracoes.html"
 
-  # [CONFIRMAR NO DEPLOY]
   Cenário: TC-037 - Alternar entre as abas de configuração
     Quando clico nas abas de operadores, base e perfil
     Então o conteúdo de cada aba é exibido
 
-  # [CONFIRMAR NO DEPLOY]
-  Cenário: TC-038 - Atualizar dados da base
-    Quando altero o nome de exibição da base e salvo
-    Então vejo a confirmação [PREENCHER: mensagem exata]
+  Cenário: TC-038 - Atualizar nome de exibição da base
+    Quando preencho os dados obrigatórios da base com um novo nome de exibição e salvo
+    Então vejo a confirmação "Dados da base atualizados com sucesso."
+    E o novo nome permanece salvo após recarregar a página
 ```
 
 ---
@@ -433,7 +424,7 @@ Funcionalidade: Configurações
 
 | ID | Módulo | Título | Tipo | Prioridade | Status |
 |---|---|---|---|---|---|
-| TC-039 | Validações de formulário | Mensagem de erro da locação é substituída em novo envio inválido [CONFIRMAR NO DEPLOY] | Negativo | Média | [ ] |
+| TC-039 | Validações de formulário | Mensagem de erro da locação é substituída em novo envio inválido | Negativo | Média | [!] |
 
 ### Visão Técnica
 
@@ -441,12 +432,12 @@ Funcionalidade: Configurações
 # language: pt
 Funcionalidade: Validações de formulário
 
-  # [CONFIRMAR NO DEPLOY]: na Etapa 0 houve indício de acúmulo de mensagens; ainda não reproduzido
+  # Falha conhecida: BUG-02 (ver relatorio-de-bugs.md)
   Cenário: TC-039 - Mensagem de erro da locação é substituída em novo envio inválido
     Dado que estou na tela de nova locação
     Quando envio com data inválida
-    E depois envio sem equipamento
-    Então a caixa de erro mostra apenas a mensagem mais recente
+    E depois corrijo a data e envio sem equipamento
+    Então a caixa de erro mostra apenas "Selecione pelo menos um equipamento para criar a locação."
 ```
 
 ---

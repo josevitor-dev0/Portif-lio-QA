@@ -32,7 +32,7 @@ Copie o bloco abaixo para cada bug novo.
 **Evidência:** `../evidencias/screenshots/BUG-01_descricao.png`
 ```
 
-> No bug real, troque a evidência pela imagem embutida: `![BUG-01](../evidencias/screenshots/BUG-01_descricao.png)`, depois que o arquivo existir em `evidencias/screenshots/`.
+> No bug real, troque o caminho pela imagem embutida (sintaxe Markdown de imagem apontando para `../evidencias/screenshots/<arquivo>.png`), depois que o arquivo existir em `evidencias/screenshots/`.
 
 ## Bugs encontrados
 
@@ -63,10 +63,38 @@ Esta seção só recebe bugs reproduzidos de fato contra o deploy, com a data da
 
 **Impacto:** layout quebrado no mobile na tela de recuperação de senha; não impede o uso.
 
-**Observação:** na Etapa 0, a inspeção manual (viewport ~375 px) indicou o botão "Cadastrar-se" do topo como possível causa. Isso não foi confirmado por mim na reprodução automatizada. [PREENCHER: confirmar elemento causador]
+**Elemento causador:** `.topbar__actions` / `button.btn-secondary` ("Cadastrar-se"), cuja borda direita atinge 413 px em viewport de 393 px (confirmado via `getBoundingClientRect()`).
 
 **Evidência:** ![BUG-01](../evidencias/screenshots/BUG-01_overflow-esqueci-senha.png)
 
-<!-- Candidatos observados na Etapa 0 (reconhecimento) ainda NÃO reproduzidos por mim e, portanto, não registrados:
-     overflow horizontal em esqueci-senha.html (375 px); #newRentalError acumulando mensagens;
-     contador "0 no total" em locacoes/visao-geral. Serão registrados somente após reprodução. -->
+---
+
+### BUG-02 — Caixa de erro da nova locação (`#newRentalError`) acumula mensagens anteriores
+
+| Campo | Valor |
+|---|---|
+| ID | BUG-02 |
+| Severidade | Baixa |
+| Prioridade | Média |
+| Ambiente | Windows / Chromium 159 (Playwright Desktop Chrome) / https://gearrent-1.onrender.com/locacoes.html |
+| Feature | Locações — Modal de Nova Locação |
+| Caso relacionado | TC-039 |
+| Data da execução | 2026-12-02 |
+
+**Pré-condições:** autenticado em uma base com ao menos um cliente ativo e um equipamento disponível.
+
+**Passos para reproduzir:**
+1. Acessar `locacoes.html` e abrir "Nova locação".
+2. Selecionar cliente e equipamento, preencher data prevista igual à retirada e submeter (exibe o erro de data).
+3. Corrigir as datas para um período válido, desmarcar o equipamento e submeter novamente.
+
+**Resultado obtido:** `#newRentalError` exibe as duas mensagens concatenadas: `"A data prevista de devolução deve ser posterior à data de retirada. Selecione pelo menos um equipamento para criar a locação."`
+
+**Resultado esperado:** exibir apenas a mensagem referente ao erro da submissão atual (`"Selecione pelo menos um equipamento para criar a locação."`), limpando o alerta anterior antes de revalidar.
+
+**Impacto:** confunde o operador, fazendo parecer que o erro já corrigido (datas) continua inválido.
+
+**Evidência:** ![BUG-02](../evidencias/screenshots/BUG-02_acumulo-erro-locacao.png)
+
+<!-- Candidato observado e ainda sob avaliação de regra de negócio:
+     contador de paginação exibe "1 nesta página · 0 no total" em locacoes.html / visao-geral.html. -->

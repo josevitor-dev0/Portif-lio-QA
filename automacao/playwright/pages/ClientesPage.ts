@@ -2,6 +2,8 @@ import { Locator, Page } from '@playwright/test';
 
 export class ClientesPage {
   readonly newButton: Locator;
+  readonly personType: Locator;
+  readonly email: Locator;
   readonly document: Locator;
   readonly name: Locator;
   readonly saveButton: Locator;
@@ -10,6 +12,8 @@ export class ClientesPage {
   constructor(private readonly page: Page) {
     // (ids confirmados no DOM do deploy)
     this.newButton = page.locator('#btnNovoCliente');
+    this.personType = page.locator('#tipoPessoa');
+    this.email = page.locator('#emailCliente');
     this.document = page.locator('#documentoCliente');
     this.name = page.locator('#nomeCliente');
     this.saveButton = page.locator('#salvarCliente');

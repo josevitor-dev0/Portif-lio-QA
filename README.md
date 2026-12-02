@@ -49,7 +49,7 @@ Sistema de locação de equipamentos (multi-tenant: cada cadastro cria um admini
 |---|---|
 | [documentos/plano-de-testes.md](documentos/plano-de-testes.md) | Objetivo, escopo, estratégia, ambiente, critérios e riscos |
 | [documentos/casos-de-teste.md](documentos/casos-de-teste.md) | Casos `TC-001` a `TC-062` (UI e API) (visão executiva e Gherkin) |
-| [documentos/relatorio-de-bugs.md](documentos/relatorio-de-bugs.md) | Template e bugs reproduzidos (hoje: BUG-01) |
+| [documentos/relatorio-de-bugs.md](documentos/relatorio-de-bugs.md) | Template e bugs reproduzidos (BUG-01 e BUG-02) |
 | [automacao/](automacao/package.json) | Projeto Playwright + TypeScript (POM) |
 | [evidencias/README.md](evidencias/README.md) | Padrão de nomes das evidências |
 | [.github/workflows/playwright.yml](.github/workflows/playwright.yml) | Pipeline manual (`workflow_dispatch`) |

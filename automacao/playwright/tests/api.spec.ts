@@ -198,3 +198,81 @@ test.describe('API - Regras de locação', () => {
     expect(second.status()).toBe(409);
   });
 });
+
+test.describe('API - Regras adicionais (clientes e ciclo da locação)', () => {
+  const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
+
+  test('TC-025 - Reativar cliente excluído ao recadastrar o mesmo documento', async ({ request, account }) => {
+    const document = generateCpf();
+    const created = await request.post(`${process.env.API_URL}/api/clientes`, {
+      headers: auth(account.token),
+      data: { nome: 'Cliente Reativacao QA', documento: document },
+    });
+    expect(created.status()).toBe(201);
+    const { id } = await created.json();
+    const removed = await request.delete(`${process.env.API_URL}/api/clientes/${id}`, { headers: auth(account.token) });
+    expect(removed.status()).toBe(200);
+    const again = await request.post(`${process.env.API_URL}/api/clientes`, {
+      headers: auth(account.token),
+      data: { nome: 'Cliente Reativacao QA 2', documento: document },
+    });
+    expect(again.status()).toBe(201);
+    const body = await again.json();
+    expect(body.id).toBe(id);
+    expect(body.mensagem).toContain('já existia e foi reativado');
+  });
+
+  test('TC-030 - Rejeitar locação para cliente inativo', async ({ request, account, seeder }) => {
+    const client = await seeder.createClient();
+    const equipment = await seeder.createEquipment();
+    await request.delete(`${process.env.API_URL}/api/clientes/${client.id}`, { headers: auth(account.token) });
+    const response = await request.post(`${process.env.API_URL}/api/locacoes`, {
+      headers: auth(account.token),
+      data: { clienteId: client.id, equipamentosIds: [equipment.id], dataRetirada: isoDate(0), dataPrevista: isoDate(2) },
+    });
+    expect(response.status()).toBe(422);
+    expect((await response.json()).mensagens).toContain('Este cliente está inativo. Reative o cadastro antes de criar uma locação.');
+  });
+
+  test('TC-032 - Rejeitar devolução com data futura (e anterior à retirada)', async ({ request, account, seeder }) => {
+    const client = await seeder.createClient();
+    const equipment = await seeder.createEquipment();
+    const rental = await seeder.createRental(client.id, [equipment.id]);
+    const future = await request.patch(`${process.env.API_URL}/api/locacoes/${rental.id}/devolucao`, {
+      headers: auth(account.token),
+      data: { dataDevolucao: isoDate(5) },
+    });
+    expect(future.status()).toBe(400);
+    expect((await future.json()).mensagens).toContain('A data de devolução não pode ser no futuro.');
+    const before = await request.patch(`${process.env.API_URL}/api/locacoes/${rental.id}/devolucao`, {
+      headers: auth(account.token),
+      data: { dataDevolucao: isoDate(-3) },
+    });
+    expect(before.status()).toBe(422);
+    expect((await before.json()).mensagens).toContain('A data de devolução não pode ser anterior à data de retirada.');
+  });
+
+  test('TC-033 - Rejeitar cancelamento fora da regra', async ({ request, account, seeder }) => {
+    // Retirada já passou: cancelamento recusado
+    const client = await seeder.createClient();
+    const equipment = await seeder.createEquipment();
+    const retro = await request.post(`${process.env.API_URL}/api/locacoes`, {
+      headers: auth(account.token),
+      data: { clienteId: client.id, equipamentosIds: [equipment.id], dataRetirada: isoDate(-2), dataPrevista: isoDate(3) },
+    });
+    expect(retro.status()).toBe(201);
+    const { id } = await retro.json();
+    const cancel = await request.patch(`${process.env.API_URL}/api/locacoes/${id}/cancelamento`, { headers: auth(account.token) });
+    expect(cancel.status()).toBe(422);
+    expect((await cancel.json()).mensagens).toContain('Não é possível cancelar a locação depois que a data de retirada chegou.');
+    // Locação concluída (estado final): cancelamento recusado
+    const done = await request.patch(`${process.env.API_URL}/api/locacoes/${id}/devolucao`, {
+      headers: auth(account.token),
+      data: { dataDevolucao: isoDate(0) },
+    });
+    expect(done.status()).toBe(200);
+    const cancelDone = await request.patch(`${process.env.API_URL}/api/locacoes/${id}/cancelamento`, { headers: auth(account.token) });
+    expect(cancelDone.status()).toBe(422);
+    expect((await cancelDone.json()).mensagens).toContain('Só é possível cancelar uma locação que ainda está em andamento.');
+  });
+});

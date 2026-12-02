@@ -3,6 +3,7 @@ import { Locator, Page } from '@playwright/test';
 export class LocacoesPage {
   readonly openButton: Locator;
   readonly form: Locator;
+  readonly dialog: Locator;
   readonly client: Locator;
   readonly equipmentList: Locator;
   readonly startDate: Locator;
@@ -17,6 +18,7 @@ export class LocacoesPage {
   constructor(private readonly page: Page) {
     this.openButton = page.locator('#openNewRental');
     this.form = page.locator('#newRentalForm');
+    this.dialog = page.locator('#newRentalDialog');
     this.client = page.locator('#newRentalClient');
     this.equipmentList = page.locator('#availableEquipmentList');
     this.startDate = page.locator('#newRentalStart');
